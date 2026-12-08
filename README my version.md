@@ -212,6 +212,157 @@ The investigation focuses on identifying available threat-detection records, rev
 
 The lab follows a read-only approach. No malware was executed, no protection settings were changed, and no exclusions or security controls were modified.
 
+
+## Lab Objectives
+
+### Primary objective
+
+Develop a practical understanding of how to investigate Microsoft Defender threat-detection, response, remediation-failure, and configuration-change telemetry using PowerShell and the Windows Defender Operational event log.
+
+### Technical objectives
+
+By completing this lab, the learner should be able to:
+
+1. **Establish endpoint context**
+   - Identify the hostname, user context, PowerShell version, and collection time.
+   - Record the endpoint's current Defender operating mode.
+
+2. **Evaluate Defender protection status**
+   - Use `Get-MpComputerStatus`.
+   - Examine real-time protection, behavior monitoring, IOAV protection, network inspection, tamper protection, and signature information.
+   - Distinguish service availability from active protection capability.
+
+3. **Retrieve threat-detection records**
+   - Use `Get-MpThreatDetection`.
+   - Query Event ID 1116.
+   - Identify what information a detection record can provide.
+   - Document a no-record result accurately.
+
+4. **Examine threat-response telemetry**
+   - Query Event ID 1117.
+   - Understand why a detection record and a response-action record must be evaluated separately.
+   - Avoid assuming that a detection automatically resulted in successful remediation.
+
+5. **Investigate remediation failures**
+   - Query Event IDs 1118 and 1119.
+   - Distinguish a recorded action failure from a confirmed security compromise.
+   - Identify the event details needed for further investigation.
+
+6. **Review configuration-change events**
+   - Query Event ID 5007.
+   - Extract configuration paths, timestamps, and old/new values.
+   - Recognize unfamiliar internal configuration entries without automatically classifying them as malicious.
+
+7. **Develop timeline-analysis skills**
+   - Combine selected event categories into a chronological sequence.
+   - Identify which event categories are represented.
+   - Recognize the limitations of a timeline built from only selected event sources.
+
+8. **Maintain evidence quality**
+   - Save command output to organized evidence, log, and analysis directories.
+   - Preserve event messages and timestamps.
+   - Distinguish an empty query result from an actual query failure.
+
+### Analytical objectives
+
+The learner should be able to answer the following questions using collected evidence:
+
+- What operating mode did Defender report?
+- Which protection properties were enabled or disabled?
+- Were threat-detection records returned?
+- Were threat-action records returned?
+- Were remediation-failure records returned?
+- What Defender configuration changes were recorded?
+- What can be confirmed about those configuration changes?
+- Which details remain unknown?
+- How does passive mode affect the interpretation of missing detection records?
+
+### Investigation discipline
+
+Throughout the lab, maintain the following standards:
+
+- Do not treat the absence of an event as proof that an activity never happened.
+- Do not treat a configuration change as proof of malicious tampering.
+- Do not claim successful detection or remediation without supporting records.
+- Do not infer the meaning of undocumented internal configuration values.
+- Do not attribute an event to a user or process unless supporting evidence identifies it.
+- Separate confirmed observations from assumptions and unresolved questions.
+
+### Expected learning outcome
+
+On completion, the learner should be able to conduct a structured, read-only review of Microsoft Defender telemetry, explain the difference between detection and response records, investigate configuration-change events, and produce an evidence-based endpoint investigation summary.
+
+## Lab Scenario
+
+### Scenario: Reviewing Microsoft Defender Detection and Configuration Telemetry
+
+You are working as a SOC analyst responsible for reviewing endpoint security telemetry from a Windows workstation.
+
+During a routine security review, you are asked to establish whether Microsoft Defender has recorded any threat detections or response actions and whether recent configuration changes require further investigation.
+
+The endpoint is `DESKTOP-9MMM37V`, running Windows 11 Pro. Previous endpoint reviews showed that Defender was operating in passive mode. Your task is to verify its current state rather than assume that its protection capabilities have changed.
+
+### Investigation context
+
+You begin by collecting the endpoint's system information and Microsoft Defender protection status.
+
+The current status reports `SxS Passive Mode`. Real-time protection, behavior monitoring, IOAV protection, and network inspection are reported as disabled. Tamper protection is reported as enabled.
+
+You then inspect the available Defender threat-detection records and query the Windows Defender Operational log for detection and response-related events.
+
+No records are displayed by the threat-detection query or the queries for Event IDs 1116, 1117, 1118, and 1119.
+
+However, the latest 30 Event ID 5007 records show multiple configuration changes across 06–08 December 2026. The events include changes to `ToastOrSsoTrigger`, `WdConfigHash`, ECS configuration entries, and internal control entries.
+
+These records attract your attention because configuration changes can be relevant during an endpoint security investigation. However, the event messages do not establish who or what initiated the changes.
+
+### Your assignment
+
+As the assigned SOC analyst, you must determine:
+
+1. What protection mode and protection status did Defender report during collection?
+2. Did the available records show a threat detection?
+3. Did the available records show a response or remediation action?
+4. Were any remediation failures recorded by the queried event categories?
+5. What configuration changes were documented by Event ID 5007?
+6. Can the available evidence establish whether those changes were expected or malicious?
+7. What additional evidence would be required to identify the initiating process, user, and operational context?
+
+### Investigation constraints
+
+The investigation must remain read-only.
+
+You must not:
+
+- Download or execute malware.
+- Disable or weaken Defender.
+- Modify Defender preferences.
+- Add, remove, or change antivirus exclusions.
+- Stop security services or drivers.
+- Perform quarantine, remediation, or isolation actions.
+
+Your conclusions must be based on the records actually collected.
+
+### Expected analyst approach
+
+Treat the lack of returned threat-detection and response records as a collection finding, not proof that the endpoint has never experienced a threat.
+
+Treat the Event ID 5007 records as configuration-change evidence. Preserve their timestamps and old/new values, but do not label them malicious without corroborating evidence.
+
+Consider Defender's passive operating mode when explaining why the absence of detection records cannot establish that active real-time protection was functioning successfully.
+
+### Expected outcome
+
+Produce an investigation summary that clearly separates:
+
+- Confirmed Defender protection-state observations.
+- Threat-detection and response records returned by the queries.
+- Configuration changes recorded in the event log.
+- Findings that require further validation.
+- Limitations that affect the strength of the conclusions.
+
+The purpose of the exercise is not to declare the endpoint compromised or clean. It is to demonstrate how a SOC analyst evaluates endpoint security telemetry carefully, preserves evidence, and avoids conclusions that the available data cannot support.
+
 ## Environment
 
 | Component | Details |
